@@ -31,7 +31,9 @@ var Brand = platform.Brand{
 	Nav: []platform.NavItem{
 		{Href: "/app/helpers", Label: "Helpers", Icon: "users", Min: "viewer"}, {Href: "/app/conversations", Label: "Conversations", Icon: "chat", Min: "viewer"}, {Href: "/app/tasks", Label: "Tasks", Icon: "check", Min: "viewer"}, {Href: "/app/people", Label: "Contacts", Icon: "book", Min: "viewer"}, {Href: "/app/facts", Label: "Facts", Icon: "brain", Min: "viewer"}, {Href: "/app/log", Label: "Work log", Icon: "list", Min: "viewer"},
 	},
-	Metrics:   map[string]string{"runs": "runs"},
+	Metrics: map[string]string{"runs": "runs"},
+	Post: platform.Post{Title: "The same twenty questions", Summary: "Write your answers once, on a calm day.",
+		Body: "Look through the messages of the last month and count. In most small companies a handful of questions makes up most of the post: price, delivery, opening hours, changes to an order.\n\nWrite one good answer for each, with the facts in it and in the tone you would use at the counter. Let somebody who does not work with you read them. Whatever they ask next belongs into the answer.\n\nThen let Understudy draft with those facts, and read each draft before it goes out. When you have changed nothing for a month, you can think about giving a step away."},
 	About:     []string{"An understudy learns the part and steps in when needed. The lead still belongs to you.", "We build for small companies where the same twenty questions arrive every week and nobody has time to answer them well."},
 	DocsIntro: "Send messages to your helpers, read their runs and approve their drafts from other systems.",
 }
