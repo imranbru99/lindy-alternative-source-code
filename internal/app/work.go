@@ -12,7 +12,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/imranbru99/lindy-alternative-source-code/internal/agent"
@@ -96,23 +95,11 @@ func wanted(words, text string) bool {
 	return !any
 }
 
-// work runs queued jobs, four at a time.
+// work finishes queued runs one after another until none is left. Setup starts
+// several independent loops, so a slow run never holds up the others.
 func (s *service) work(x context.Context) {
-	var wg sync.WaitGroup
-	for range 4 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			defer func() {
-				if v := recover(); v != nil {
-					slog.Error("run", "panic", v)
-				}
-			}()
-			for x.Err() == nil && s.next(x) {
-			}
-		}()
+	for x.Err() == nil && s.next(x) {
 	}
-	wg.Wait()
 }
 
 // next claims and finishes one queued run.

@@ -54,7 +54,9 @@ func Setup(bg context.Context, a *platform.App) error {
 	s.routes()
 	a.Dashboard = s.desk
 	a.Starter = s.starter
-	a.Every(bg, time.Second, s.work)
+	for range 4 {
+		a.Every(bg, time.Second, s.work)
+	}
 	a.Every(bg, 10*time.Second, func(context.Context) { s.clock(time.Now()) })
 	return nil
 }
