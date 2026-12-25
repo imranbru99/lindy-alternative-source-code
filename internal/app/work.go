@@ -296,7 +296,7 @@ func (s *service) decideCtx(x context.Context, st Row, user int64, yes bool, tex
 	if yes {
 		switch st.S("kind") {
 		case "reply":
-			s.a.Mail(th.S("email"), "Re: "+th.S("subject"), text)
+			s.a.MailPrivate(th.S("email"), "Re: "+th.S("subject"), text)
 			if _, err := db.Insert("letters", Row{"thread_id": th.I("id"), "dir": "out", "author": r.S("helper"), "text": text, "created_at": now}); err != nil {
 				return err
 			}

@@ -250,12 +250,19 @@ func (a *App) SetSetting(k, v string) error {
 }
 
 // Mail records a message and sends it when SMTP is configured.
-func (a *App) Mail(to, subject, body string) {
+func (a *App) Mail(to, subject, body string) { a.mail(to, subject, body, subject, body) }
+
+// MailPrivate sends a message without keeping its text in the email log that administrators read.
+func (a *App) MailPrivate(to, subject, body string) {
+	a.mail(to, subject, body, "Private message", "The text of this message is not kept here.")
+}
+
+func (a *App) mail(to, subject, body, logSubject, logBody string) {
 	status := "stored"
 	if a.Cfg.SMTPHost != "" {
 		status = "sending"
 	}
-	id, err := a.DB.Insert("emails", Row{"recipient": to, "subject": subject, "body": body, "status": status, "created_at": Now()})
+	id, err := a.DB.Insert("emails", Row{"recipient": to, "subject": logSubject, "body": logBody, "status": status, "created_at": Now()})
 	if err != nil || a.Cfg.SMTPHost == "" {
 		return
 	}

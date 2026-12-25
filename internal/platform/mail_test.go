@@ -123,3 +123,28 @@ func TestKeyFollowsItsCreator(t *testing.T) {
 	run("DELETE FROM members")
 	try("removed", 401)
 }
+
+func TestPrivateMail(t *testing.T) {
+	d, err := OpenDB(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.Exec("CREATE TABLE IF NOT EXISTS emails(id INTEGER PRIMARY KEY, recipient TEXT, subject TEXT, body TEXT, status TEXT, error TEXT, created_at INTEGER)"); err != nil {
+		t.Fatal(err)
+	}
+	host, port, got := mailServer(t)
+	a := &App{DB: d, Cfg: Config{SMTPHost: host, SMTPPort: port, MailFrom: "app@example.com"}}
+	a.MailPrivate("ana@example.com", "Dentist at nine", "Bring the letter")
+	select {
+	case m := <-got:
+		if !strings.Contains(m, "Subject: Dentist at nine\r\n") || !strings.Contains(m, "Bring the letter") {
+			t.Errorf("%q", m)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("nothing arrived")
+	}
+	r, err := d.One("SELECT * FROM emails")
+	if err != nil || r.S("recipient") != "ana@example.com" || strings.Contains(r.S("subject")+r.S("body"), "Dentist") || strings.Contains(r.S("body"), "letter") {
+		t.Errorf("the log keeps %v %v", r, err)
+	}
+}

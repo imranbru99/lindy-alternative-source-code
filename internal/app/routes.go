@@ -268,7 +268,7 @@ func (s *service) routes() {
 		if text == "" || len(text) > 20000 {
 			return platform.UserError("Write an answer first.")
 		}
-		a.Mail(t.S("email"), "Re: "+t.S("subject"), text)
+		a.MailPrivate(t.S("email"), "Re: "+t.S("subject"), text)
 		if _, err := a.DB.Insert("letters", Row{"thread_id": t.I("id"), "dir": "out", "author": c.User.S("name"), "text": text, "created_at": platform.Now()}); err != nil {
 			return err
 		}
